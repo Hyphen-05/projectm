@@ -59,15 +59,10 @@ auto WaveformMath::GetVertices(const PresetState& presetState,
         m_pcmDataR[i] = m_pcmDataR[i]*mix1 + m_pcmDataR[i-1]*mix2;
     }
 
-    // Aspect multipliers
-    if (presetState.renderContext.viewportSizeX > presetState.renderContext.viewportSizeY)
-    {
-        m_aspectY = static_cast<float>(presetState.renderContext.viewportSizeY) / static_cast<float>(presetState.renderContext.viewportSizeX);
-    }
-    else
-    {
-        m_aspectX = static_cast<float>(presetState.renderContext.viewportSizeX) / static_cast<float>(presetState.renderContext.viewportSizeY);
-    }
+    // Aspect multipliers, both set every frame. Setting only the one for the current shape left the other
+    // at its value from before a resize, so a turn from wide to tall or back squashed every wave ring.
+    m_aspectX = presetState.renderContext.aspectX;
+    m_aspectY = presetState.renderContext.aspectY;
 
     m_mysteryWaveParam = static_cast<float>(*presetPerFrameContext.wave_mystery);
 

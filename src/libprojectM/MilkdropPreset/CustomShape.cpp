@@ -177,9 +177,9 @@ void CustomShape::Draw()
             const float cornerProgress = static_cast<float>(i - 1) / static_cast<float>(sides);
             const float angle = cornerProgress * pi * 2.0f + static_cast<float>(*m_perFrameContext.ang) + pi * 0.25f;
 
-            // Todo: There's still some issue with aspect ratio here, as everything gets squashed horizontally if Y > x.
+            // Each axis is pulled in by its own correction, so a shape stays round on a tall viewport as on a wide one.
             vertexData[i].x = vertexData[0].x + static_cast<float>(*m_perFrameContext.rad) * cosf(angle) * m_presetState.renderContext.aspectY;
-            vertexData[i].y = vertexData[0].y + static_cast<float>(*m_perFrameContext.rad) * sinf(angle);
+            vertexData[i].y = vertexData[0].y + static_cast<float>(*m_perFrameContext.rad) * sinf(angle) * m_presetState.renderContext.aspectX;
 
             vertexData[i].r = vertexData[1].r;
             vertexData[i].g = vertexData[1].g;
@@ -197,6 +197,7 @@ void CustomShape::Draw()
             m_presetState.texturedShader.SetUniformInt("texture_sampler", 0);
 
             // Textured shape, either main texture or texture from "image" key
+            auto textureAspectX = m_presetState.renderContext.aspectX;
             auto textureAspectY = m_presetState.renderContext.aspectY;
             if (m_image.empty())
             {
@@ -209,6 +210,7 @@ void CustomShape::Draw()
                 if (!desc.Empty())
                 {
                     desc.Bind(0, m_presetState.texturedShader);
+                    textureAspectX = 1.0f;
                     textureAspectY = 1.0f;
                 }
                 else
@@ -228,7 +230,7 @@ void CustomShape::Draw()
                 const float angle = cornerProgress * pi * 2.0f + static_cast<float>(*m_perFrameContext.tex_ang) + pi * 0.25f;
 
                 vertexData[i].u = 0.5f + 0.5f * cosf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom) * textureAspectY;
-                vertexData[i].v = 1.0f - (0.5f - 0.5f * sinf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom)); // Vertical flip required!
+                vertexData[i].v = 1.0f - (0.5f - 0.5f * sinf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom) * textureAspectX); // Vertical flip required!
             }
 
             vertexData[sides + 1] = vertexData[1];

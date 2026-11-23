@@ -23,7 +23,10 @@ void VideoEcho::InitVertexAttrib()
 
 void VideoEcho::Draw()
 {
-    float const aspect = m_presetState.renderContext.viewportSizeX / static_cast<float>(m_presetState.renderContext.viewportSizeY * m_presetState.renderContext.invAspectY);
+    // Both axes' corrections, so a tall viewport comes out at 1 as a wide one does. With invAspectY alone a
+    // tall viewport drew the picture 1/aspectX times too wide and cropped its sides, where a preset with a
+    // composite shader shows the whole picture.
+    float const aspect = m_presetState.renderContext.viewportSizeX * m_presetState.renderContext.invAspectX / static_cast<float>(m_presetState.renderContext.viewportSizeY * m_presetState.renderContext.invAspectY);
     float aspectMultX = 1.0f;
     float aspectMultY = 1.0f;
 
