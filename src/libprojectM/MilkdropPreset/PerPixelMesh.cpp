@@ -374,7 +374,10 @@ void PerPixelMesh::WarpedBlit(const PresetState& presetState,
 
         if (trianglesQueued > 0)
         {
-            glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(MeshVertex) * trianglesQueued * 3, m_drawVertices.data());
+            // Fresh storage for each upload rather than overwriting the buffer in place: rewriting a buffer the GPU may
+            // still be drawing from makes some drivers (Mali) wait for the GPU to finish first, and under load that
+            // wait froze the app.
+            glBufferData(GL_ARRAY_BUFFER, sizeof(MeshVertex) * trianglesQueued * 3, m_drawVertices.data(), GL_STREAM_DRAW);
             glDrawArrays(GL_TRIANGLES, 0, trianglesQueued * 3);
         }
     }

@@ -139,7 +139,10 @@ void MotionVectors::Draw(const PerFrameContext& presetPerFrameContext, std::shar
             // Draw a row of lines.
             if (m_lastVertexCount >= vertex)
             {
-                glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(MotionVectorVertex) * vertex, lineVertices.data());
+                // Fresh storage for each upload rather than overwriting the buffer in place: rewriting a buffer the GPU may
+                // still be drawing from makes some drivers (Mali) wait for the GPU to finish first, and under load that
+                // wait froze the app.
+                glBufferData(GL_ARRAY_BUFFER, sizeof(MotionVectorVertex) * vertex, lineVertices.data(), GL_STREAM_DRAW);
             }
             else
             {

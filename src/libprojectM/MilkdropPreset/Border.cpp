@@ -63,7 +63,10 @@ void Border::Draw(const PerFrameContext& presetPerFrameContext)
 
             for (int rot = 0; rot < 4; rot++)
             {
-                glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(Point) * 4, vertices.data());
+                // Fresh storage for each upload rather than overwriting the buffer in place: rewriting a buffer the GPU may
+                // still be drawing from makes some drivers (Mali) wait for the GPU to finish first, and under load that
+                // wait froze the app.
+                glBufferData(GL_ARRAY_BUFFER, sizeof(Point) * 4, vertices.data(), GL_STREAM_DRAW);
                 glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
 
                 // Rotate 90 degrees

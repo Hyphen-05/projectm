@@ -123,7 +123,10 @@ void Waveform::Draw(const PerFrameContext& presetPerFrameContext)
                     break;
             }
 
-            glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(Point) * smoothedWave.size(), smoothedWave.data());
+            // Fresh storage for each upload rather than overwriting the buffer in place: rewriting a buffer the GPU may
+            // still be drawing from makes some drivers (Mali) wait for the GPU to finish first, and under load that
+            // wait froze the app.
+            glBufferData(GL_ARRAY_BUFFER, sizeof(Point) * smoothedWave.size(), smoothedWave.data(), GL_STREAM_DRAW);
             glDrawArrays(drawType, 0, static_cast<GLsizei>(smoothedWave.size()));
         }
     }

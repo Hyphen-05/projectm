@@ -130,7 +130,10 @@ void FinalComposite::Draw(const PresetState& presetState, const PerFrameContext&
         glDisable(GL_BLEND);
         glBindVertexArray(m_vaoID);
         glBindBuffer(GL_ARRAY_BUFFER, m_vboID);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(MeshVertex) * vertexCount, m_vertices.data());
+        // Fresh storage for each upload rather than overwriting the buffer in place: rewriting a buffer the GPU may
+        // still be drawing from makes some drivers (Mali) wait for the GPU to finish first, and under load that
+        // wait froze the app.
+        glBufferData(GL_ARRAY_BUFFER, sizeof(MeshVertex) * vertexCount, m_vertices.data(), GL_STREAM_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
         m_compositeShader->LoadVariables(presetState, perFrameContext);
