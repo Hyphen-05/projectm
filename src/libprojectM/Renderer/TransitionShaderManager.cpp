@@ -12,12 +12,13 @@ TransitionShaderManager::TransitionShaderManager()
                            CompileTransitionShader(kTransitionShaderBuiltInPlasmaGlsl330),
                            CompileTransitionShader(kTransitionShaderBuiltInSimpleBlendGlsl330),
                            CompileTransitionShader(kTransitionShaderBuiltInSweepGlsl330),
-                           CompileTransitionShader(kTransitionShaderBuiltInWarpGlsl330),
-                           CompileTransitionShader(kTransitionShaderBuiltInZoomBlurGlsl330)})
+                           CompileTransitionShader(kTransitionShaderBuiltInWarpGlsl330)})
     , m_mersenneTwister(m_randomDevice())
 {
 }
 
+// Zoom blur is left out of the random pick: it does nearly all its change in the middle tenth of the blend, so at
+// short blend times it reads as a cut rather than a transition.
 auto TransitionShaderManager::RandomTransition() -> std::shared_ptr<Shader>
 {
     if (m_transitionShaders.empty())
