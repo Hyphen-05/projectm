@@ -33,7 +33,9 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord ) {
     float progress = iProgressCosine;
     // Linear interpolate center across center half of the image
     vec2 center = vec2(Linear_ease(0.5, 0.0, 1.0, progress),0.5);
-    float dissolve = Exponential_easeInOut(0.0, 1.0, 1.0, progress);
+    // The progress is already eased, so fade on it directly. An exponential ease on top of it did nearly all of the
+    // fade in the middle tenth of the blend, which reads as a cut.
+    float dissolve = progress;
 
     // Mirrored sinusoidal loop. 0->strength then strength->0
     float strength = Sinusoidal_easeInOut(0.0, strength, 0.5, progress);
